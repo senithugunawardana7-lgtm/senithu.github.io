@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, My Love</title>
+  <style>
+    :root {
+      --bg-1: #1b0b1e;
+      --bg-2: #3b1236;
+      --card: rgba(255, 250, 252, 0.96);
+      --ink: #2b1629;
+      --muted: #6f4c6b;
+      --rose: #ff4d79;
+      --rose-dark: #d92b5c;
+      --gold: #ffd166;
+      --blush: #ffe5ec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #591c4b 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 20px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-110vh) scale(1.25) rotate(20deg); opacity: 0; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* Envelope intro */
+    .envelope-stage {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 44px 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+
+    .envelope-stage.hidden {
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.18);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 18px;
+    }
+
+    .envelope-btn {
+      margin: 22px auto 14px;
+      width: 220px;
+      height: 145px;
+      background: linear-gradient(145deg, #ff6b8b, var(--rose-dark));
+      border: none;
+      border-radius: 18px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 18px 35px rgba(255, 77, 121, 0.45);
+      transition: transform 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .envelope-btn:hover { transform: translateY(-4px) scale(1.03); }
+
+    .envelope-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-left: 110px solid transparent;
+      border-right: 110px solid transparent;
+      border-top: 74px solid rgba(255, 255, 255, 0.28);
+      border-radius: 18px 18px 0 0;
+    }
+
+    /* Main Card */
+    .card {
+      display: none;
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .card.active { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .countdown {
+      display: flex;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--rose-dark);
+      background: var(--blush);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2b1629;
+      color: #fff;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--rose-dark);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 1rem;
+    }
+
+    /* Interactive Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      border: 1px solid #f0c9d4;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .letter p {
+      line-height: 1.75;
+      margin-bottom: 14px;
+      font-size: 1.02rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .chip {
+      background: var(--blush);
+      color: var(--rose-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Photo Deck */
+    .photo-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #1d0d1b;
+      aspect-ratio: 4 / 5;
+      max-height: 460px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .deck-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Eternity Promise */
+    .promise-box {
+      text-align: center;
+      padding: 26px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fff0f5, #ffe5ec);
+      border: 1px dashed var(--rose);
+    }
+
+    .promise-btn {
+      margin-top: 16px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(217, 43, 92, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .promise-btn:hover { transform: scale(1.04); }
+
+    .promise-reply {
+      margin-top: 16px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="floating-hearts" id="hearts"></div>
+
+  <div class="wrap">
+    <!-- Step 1: Envelope -->
+    <section class="envelope-stage" id="envelopeStage">
+      <div class="badge">DECEMBER 2026 → 2027</div>
+      <h2>A Little New Year Surprise For You 💕</h2>
+      <p style="color:#f5d7e8; margin-top:8px;">Tap the envelope to open my heart</p>
+      <button class="envelope-btn" id="openCardBtn" type="button">Open Card 💌</button>
+    </section>
+
+    <!-- Step 2: Interactive Card -->
+    <main class="card" id="card">
+      <div class="top-bar">
+        <div class="countdown" id="countdown">Counting down to 2027...</div>
+        <button class="pill-btn" id="fireworksBtn" type="button">✨ Celebrate 2027</button>
+      </div>
+
+      <h1>Happy New Year, My Forever ❤️</h1>
+      <p class="subtitle">Thank you for staying until the end of 2026—and please stay with me for eternity.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="letter" type="button">💌 Love Letter</button>
+        <button class="tab" data-tab="memories" type="button">📸 Our Memories</button>
+        <button class="tab" data-tab="eternity" type="button">♾️ Forever Promise</button>
+      </div>
+
+      <!-- Letter Tab -->
+      <section class="panel active letter" id="panel-letter">
+        <p>My love,</p>
+        <p>
+          As 2026 comes to a close, the biggest blessing I’m carrying into the New Year is you.
+          Thank you for holding my hand all the way to the end of this year and never letting go.
+        </p>
+
+        <div class="chips">
+          <span class="chip">Every Up & Down</span>
+          <span class="chip">Every Heartbreak</span>
+          <span class="chip">Sad Moments</span>
+          <span class="chip">Good Moments</span>
+          <span class="chip">Unforgettable Memories</span>
+        </div>
+
+        <p>
+          Through every single one of those days—when we smiled, when we cried, when life felt heavy,
+          and when everything felt magic—you stayed. You made my worst days softer and my best days
+          worth remembering.
+        </p>
+        <p>
+          Here is my only wish for 2027 and every year after: <strong>stay with me for eternity.</strong>
+        </p>
+      </section>
+
+      <!-- Memories Tab -->
+      <section class="panel" id="panel-memories">
+        <div class="photo-frame">
+          <img id="memoryImg" src="WhatsApp Image 2026-12-20 at 9.01.08 PM (4).jpeg" alt="Our favorite memory" />
+        </div>
+        <p class="photo-caption" id="memoryCaption">Golden hour smiles — my favorite view in 2026 ✨</p>
+        <div class="deck-controls">
+          <button class="pill-btn" id="prevPhoto" type="button">← Previous</button>
+          <button class="pill-btn" id="nextPhoto" type="button">Next Memory →</button>
+        </div>
+      </section>
+
+      <!-- Eternity Tab -->
+      <section class="panel" id="panel-eternity">
+        <div class="promise-box">
+          <h3>My Eternity Wish 💍</h3>
+          <p style="margin-top:8px; color:var(--muted);">
+            No matter what 2027 brings, I choose you again and again.
+          </p>
+          <button class="promise-btn" id="promiseBtn" type="button">Tap to Seal Our Eternity 💖</button>
+          <div class="promise-reply" id="promiseReply"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Floating hearts
+    const heartsContainer = document.getElementById("hearts");
+    const heartGlyphs = ["💖", "💕", "💗", "✨", "❤️"];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = heartGlyphs[i % heartGlyphs.length];
+      h.style.left = Math.random() * 100 + "%";
+      h.style.animationDuration = 6 + Math.random() * 6 + "s";
+      h.style.animationDelay = Math.random() * 6 + "s";
+      h.style.fontSize = 16 + Math.random() * 16 + "px";
+      heartsContainer.appendChild(h);
+    }
+
+    // Envelope open
+    const envelopeStage = document.getElementById("envelopeStage");
+    const card = document.getElementById("card");
+    document.getElementById("openCardBtn").addEventListener("click", () => {
+      envelopeStage.classList.add("hidden");
+      card.classList.add("active");
+      launchFireworks(45);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Countdown to Jan 1, 2027
+    const countdownEl = document.getElementById("countdown");
+    const target2027 = new Date("2027-01-01T00:00:00").getTime();
+    function updateCountdown() {
+      const diff = target2027 - Date.now();
+      if (diff <= 0) {
+        countdownEl.textContent = "🎉 Welcome to 2027, My Love!";
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      countdownEl.textContent = `2027 in ${d}d ${h}h ${m}m ${s}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Memory deck (place your images in the same folder as this HTML file)
+    const memories = [
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (4).jpeg", caption: "Golden hour smiles — my favorite view in 2026 ✨" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.07 PM (1).jpeg", caption: "Being silly together, always 😜💕" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.07 PM (2).jpeg", caption: "Your smile still melts my heart every single time 🥰" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.07 PM.jpeg", caption: "Wrapped in your arms — my safest place 🖤" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (1).jpeg", caption: "Sunny days & sweet company ☀️" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (2).jpeg", caption: "Dressed up and celebrating us 🎈" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (3).jpeg", caption: "Mirror selfies & flower moments 🌸" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (5).jpeg", caption: "Walking through life side by side 🌿" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM (6).jpeg", caption: "Coffee dates & cozy talks ☕" },
+      { src: "WhatsApp Image 2026-12-20 at 9.01.08 PM.jpeg", caption: "Movie nights I’ll never forget 🎬" }
+    ];
+
+    let idx = 0;
+    const memoryImg = document.getElementById("memoryImg");
+    const memoryCaption = document.getElementById("memoryCaption");
+
+    function renderMemory() {
+      memoryImg.src = memories[idx].src;
+      memoryCaption.textContent = memories[idx].caption;
+    }
+
+    document.getElementById("prevPhoto").addEventListener("click", () => {
+      idx = (idx - 1 + memories.length) % memories.length;
+      renderMemory();
+    });
+
+    document.getElementById("nextPhoto").addEventListener("click", () => {
+      idx = (idx + 1) % memories.length;
+      renderMemory();
+    });
+
+    // Eternity button
+    const promiseReply = document.getElementById("promiseReply");
+    document.getElementById("promiseBtn").addEventListener("click", () => {
+      promiseReply.textContent = "Forever locked in! Happy New Year 2027 & eternity, my love ♾️❤️";
+      launchFireworks(80);
+    });
+
+    // Fireworks canvas
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function launchFireworks(count = 60) {
+      const colors = ["#ff4d79", "#ffd166", "#ff9ebb", "#ffffff", "#c77dff"];
+      const cx = canvas.width * (0.25 + Math.random() * 0.5);
+      const cy = canvas.height * (0.2 + Math.random() * 0.35);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const speed = 2 + Math.random() * 5.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[i % colors.length],
+          size: 2 + Math.random() * 3
+        });
+      }
+    }
+
+    document.getElementById("fireworksBtn").addEventListener("click", () => {
+      launchFireworks(70);
+      launchFireworks(50);
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha *= 0.97;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
